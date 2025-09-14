@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard WebGIS Lalu Lintas DKI Jakarta</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plugin Chart.js untuk label -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- File CSS Utama -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="font-sans">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo">Dashboard Arus Lalu Lintas DKI Jakarta</div>
+
+      <div class="flex items-center gap-4">
+        <div class="menu-toggle" onclick="toggleMenu()">&#9776;</div>
+      </div>
+
+      <ul class="menu">
+        <li>
+          <a
+            href="https://rifqiathallahf.github.io/Muka-Peta-Arus-Lalu-Lintas-DKI-Jakarta/"
+            >Buka Peta</a
+          >
+        </li>
+        <li>
+          <a href="https://instagram.com/rifqiaathallah">Kontak</a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Konten Utama -->
+    <div class="container mx-auto mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Panel Peta -->
+      <div class="bg-white no-hover p-4 shadow rounded md:col-span-2">
+        <h2 class="text-lg font-semibold mb-4">Peta Interaktif</h2>
+        <iframe
+          src="https://rifqiathallahf.github.io/Muka-Peta-Arus-Lalu-Lintas-DKI-Jakarta/"
+          class="w-full h-96 border rounded"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <!-- Chart Per Kota -->
+      <div
+        id="chartsContainer"
+        class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      ></div>
+    </div>
+
+    <!-- Tabel Data -->
+    <div class="container mx-auto mt-6 bg-white p-4 shadow rounded">
+      <h2 class="text-lg font-semibold mb-4">Tabel Persentase Waktu Tempuh</h2>
+      <div class="overflow-x-auto">
+        <table
+          id="dataTable"
+          class="table-auto w-full border border-gray-300 text-sm"
+        >
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="px-4 py-2 border border-gray-300">Kota</th>
+              <th class="px-4 py-2 border border-gray-300">Waktu Tempuh</th>
+              <th class="px-4 py-2 border border-gray-300">Persentase (%)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // === Data Persentase Rata-Rata ===
+      const dataRata = [
+        { kota: "Jakarta Barat", lalin: "Lebih Lama", persen: 81.5436 },
+        { kota: "Jakarta Barat", lalin: "Normal", persen: 18.4564 },
+        { kota: "Jakarta Pusat", lalin: "Lebih Lama", persen: 75.0 },
+        { kota: "Jakarta Pusat", lalin: "Normal", persen: 25.0 },
+        { kota: "Jakarta Selatan", lalin: "Lebih Lama", persen: 82.2192 },
+        { kota: "Jakarta Selatan", lalin: "Normal", persen: 17.78 },
+        { kota: "Jakarta Timur", lalin: "Lebih Cepat", persen: 0.1137 },
+        { kota: "Jakarta Timur", lalin: "Lebih Lama", persen: 68.7168 },
+        { kota: "Jakarta Timur", lalin: "Normal", persen: 31.2263 },
+        { kota: "Jakarta Utara", lalin: "Lebih Cepat", persen: 0.2533 },
+        { kota: "Jakarta Utara", lalin: "Lebih Lama", persen: 66.1907 },
+        { kota: "Jakarta Utara", lalin: "Normal", persen: 33.6826 },
+      ];
+
+      // === Kelompokkan Data Per Kota ===
+      const grouped = {};
+      dataRata.forEach((row) => {
+        if (!grouped[row.kota]) grouped[row.kota] = {};
+        grouped[row.kota][row.lalin] = row.persen;
+      });
+
+      // === Warna dan Urutan Kategori ===
+      const categoryOrder = ["Lebih Cepat", "Normal", "Lebih Lama"];
+      const categoryColors = ["#1a9641", "#ffa200", "#d7191c"];
+
+      // === Plugin untuk Menampilkan Nama Kota di Tengah Atas Chart ===
+      const centerTextPlugin = {
+        id: "centerText",
+        beforeDraw: function (chart) {
+          const ctx = chart.ctx;
+          const width = chart.width;
+          const text = chart.options.plugins.centerText.text;
+          ctx.save();
+          ctx.font = `bold 20px Poppins, sans-serif`;
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#1e293b";
+          const textX = width / 2 - ctx.measureText(text).width / 2;
+          ctx.fillText(text, textX, 10); // 10px dari atas
+          ctx.restore();
+        },
+      };
+
+      // === Buat Doughnut Chart untuk setiap Kota ===
+      const chartsContainer = document.getElementById("chartsContainer");
+      Object.keys(grouped).forEach((kota) => {
+        const chartDiv = document.createElement("div");
+        chartDiv.className = "bg-white p-4 shadow rounded chart-card";
+        chartDiv.innerHTML = `
+          <canvas id="chart-${kota.replace(/\s/g, "-")}"></canvas>`;
+        chartsContainer.appendChild(chartDiv);
+
+        const dataValues = categoryOrder.map((cat) => grouped[kota][cat] || 0);
+
+        const ctx = chartDiv.querySelector("canvas").getContext("2d");
+        new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: categoryOrder,
+            datasets: [
+              {
+                data: dataValues,
+                backgroundColor: categoryColors,
+                borderColor: "#fff",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            cutout: "60%",
+            plugins: {
+              centerText: { text: kota },
+              legend: { position: "right" },
+              tooltip: {
+                enabled: true,
+                backgroundColor: "#1e293b", // background gelap
+                titleColor: "#ffffff", // warna judul (label)
+                bodyColor: "#ffffff", // warna isi
+                bodyFont: { size: 14, weight: "500" },
+                titleFont: { size: 14, weight: "600" },
+                padding: 10, // jarak dalam tooltip
+                displayColors: true, // kotak warna dataset
+                cornerRadius: 8, // sudut membulat
+                boxPadding: 4,
+                boxHeight: 10,
+                boxWidth: 10,
+                callbacks: {
+                  label: (c) => `${c.label}: ${c.parsed.toFixed(1)}%`,
+                },
+                // opsional: shadow lembut
+                shadowOffsetX: 0,
+                shadowOffsetY: 4,
+                shadowBlur: 8,
+                shadowColor: "rgba(0,0,0,0.15)",
+              },
+
+              datalabels: {
+                color: "#d0d0d0",
+                font: { size: 14, weight: "bold" },
+                formatter: (v) => (v > 0 ? v.toFixed(1) + "%" : ""),
+                anchor: "center",
+                align: "center",
+              },
+            },
+            elements: {
+              arc: { borderWidth: 2, borderColor: "#fff" },
+            },
+          },
+          plugins: [ChartDataLabels, centerTextPlugin],
+        });
+      });
+
+      // === Isi Tabel Data ===
+      const tbody = document.querySelector("#dataTable tbody");
+      dataRata.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="border px-4 py-2">${row.kota}</td>
+          <td class="border px-4 py-2">${row.lalin}</td>
+          <td class="border px-4 py-2 text-right">${row.persen.toFixed(
+            2
+          )}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // === Menu responsive ===
+      function toggleMenu() {
+        document.querySelector(".navbar .menu").classList.toggle("active");
+      }
+
+      // === Animasi Scroll Chart ===
+      const chartCards = document.querySelectorAll(".chart-card");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      chartCards.forEach((card) => observer.observe(card));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,255 @@
+/* ========== Variabel Warna ========== */
+:root {
+  --accent: #1e293b;
+  --text-main: #2f2f2f;
+  --text-secondary: #6b7280;
+  --bg-body: #f0f2f5;
+  --bg-card: #ffffff;
+}
+
+/* ========== Dasar ========== */
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  background: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ========== Navbar ========== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg, #4c596f, #161f2a);
+  color: #fff;
+  padding: 14px 28px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+.navbar .logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.25s ease, color 0.3s ease;
+}
+.navbar .logo:hover {
+  transform: scale(1.07);
+  color: var(--accent);
+}
+
+.navbar .menu {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.navbar .menu li {
+  margin: 0 12px;
+}
+
+/* Link Navbar */
+.navbar .menu a {
+  color: #fff; /* warna default */
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  transition: background-color 0.3s, transform 0.2s, color 0.3s;
+}
+
+/* Hover Link Navbar */
+.navbar .menu a:hover,
+.navbar .menu a:focus {
+  background-color: rgba(
+    255,
+    255,
+    255,
+    0.25
+  ); /* lebih terang dari gradient navbar */
+  transform: translateY(-2px);
+  color: var(--accent); /* warna teks saat hover */
+  outline: none;
+}
+
+/* Tombol Dark/Light Mode */
+.theme-toggle {
+  display: none; /* Sembunyikan karena dark mode dihapus */
+}
+
+/* Toggle menu mobile */
+.navbar .menu-toggle {
+  display: none;
+  font-size: 1.9rem;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.navbar .menu-toggle:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .navbar .menu {
+    flex-direction: column;
+    display: none;
+    width: 100%;
+    background: rgba(30, 41, 59, 0.95);
+    padding-bottom: 12px;
+  }
+  .navbar .menu.active {
+    display: flex;
+    animation: fadeDown 0.4s ease;
+  }
+  .navbar .menu li {
+    margin: 14px 0;
+    text-align: center;
+  }
+  .navbar .menu-toggle {
+    display: block;
+  }
+}
+
+/* ========== Container / Layout ========== */
+.container {
+  padding: 0 1.2rem;
+}
+
+/* ========== Card Panels ========== */
+.bg-white {
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+  backdrop-filter: blur(4px);
+  animation: fadeScale 0.5s ease;
+}
+.bg-white:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Strip header untuk panel peta */
+.map-header {
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), #334155);
+  border-radius: 4px 4px 0 0;
+  margin: -16px -16px 12px -16px;
+}
+
+/* Panel peta tanpa efek hover */
+.no-hover:hover {
+  transform: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* ========== Tabel Data ========== */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.96rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+thead {
+  background: linear-gradient(90deg, var(--accent), #475569);
+  color: #fff;
+}
+th,
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+tbody tr:hover {
+  background: #e0f2fe;
+  transition: background 0.25s ease;
+  cursor: pointer;
+}
+
+/* ========== Chart Legend Kotak ========== */
+.chartjs-legend {
+  background: var(--bg-card);
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin-top: 10px;
+  font-size: 0.95rem;
+  transition: background 0.3s;
+}
+
+/* ========== Back-to-Top Button ========== */
+.back-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: none;
+  transition: background 0.3s, transform 0.2s;
+}
+.back-top:hover {
+  background: #334155;
+  transform: scale(1.1);
+}
+
+/* Animasi Fade-In Chart */
+/* Chart Card Hover Effect Clean */
+.chart-card {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease,
+    background 0.3s ease;
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.chart-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chart-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #ffffff, #f5f5f5); /* subtle gradient */
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+/* Animations */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
